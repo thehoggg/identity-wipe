@@ -309,10 +309,9 @@
       <li><strong>The four-point proof checklist</strong> — how to read the re-test and know the fix actually took.</li>
     </ul>
     <div class="guide-buy">
-      <button class="btn btn-primary" id="buyGuideBtn" type="button">Get the full fix guide — $39, one-time</button>
-      <span style="font-size:13px;color:var(--muted)">One-time payment. No subscription.</span>
+      <a class="btn btn-primary" id="buyGuideBtn" href="https://lookslikeahog.gumroad.com/l/dsxbnx" target="_blank" rel="noopener" style="text-decoration:none">Get the full fix guide — $39, one-time</a>
+      <span style="font-size:13px;color:var(--muted)">One-time payment. No subscription. Delivered instantly by Gumroad after checkout.</span>
     </div>
-    <p class="guide-status" id="checkoutStatus" role="status"><strong>Checkout is being set up.</strong> The guide isn't on sale just yet — run the free audit above and save your baseline ID in the meantime, so you're ready to prove the fix the moment the guide is available.</p>
   </div>
 
   <div class="note"><strong>The honest limit — keep this in view:</strong> A changed Fingerprint ID doesn't prove Google can't link you some other way. This audit measures what a browser exposes — IP, fingerprint, storage. It cannot see server-side links: phone-verification history, recovery contacts, behaviour and typing patterns, payment records, or contacts other people uploaded. Leg 3 is a self-check for exactly that reason. The promise here is precise: <strong>unlinked on everything measurable</strong>. Anyone who promises you more than that from a browser test alone is selling you something.</div>
@@ -609,8 +608,7 @@ $('comparePasteBtn').addEventListener('click',function(){
   if(exact){ box.innerHTML='<strong style="color:var(--red)">✕ MATCH — '+current.fpId+'</strong><br><br>Same Fingerprint ID in both browsers. On browser-visible signals, these look like the same machine. A new account created here would still be linkable on browser signals alone, even with a new name, new IP, and cleared cookies.<br><br><span style="color:var(--muted)">Fix leg 2 (fingerprint) — different browser engine / profile with different canvas &amp; WebGL output — then re-test until the IDs differ.</span>'; }
   else { box.innerHTML='<strong style="color:var(--green)">✓ NO MATCH on fingerprint</strong><br><br>Pasted: <span style="font-family:var(--mono)">'+pasted+'</span><br>This browser: <span style="font-family:var(--mono)">'+curNorm+'</span><br><br>Different Fingerprint IDs — on this one browser signal, these do not look like the same machine. This does <strong>not</strong> by itself prove the identities are unlinked. Still check IP, storage, and Leg 3 (accounts — recovery email, phone, old-account login) separately: any of those can link accounts even when fingerprints differ.'; }
 });
-var buyBtn=$('buyGuideBtn');
-if(buyBtn){ buyBtn.addEventListener('click',function(){ var s=$('checkoutStatus'); if(s){ s.classList.add('show'); s.scrollIntoView({behavior:'smooth',block:'nearest'}); } }); }
+
 </script>
 </body>
 </html>
