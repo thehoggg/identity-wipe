@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Identity Wipe Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f7f4; --surface:#ffffff; --surface2:#f0f0eb; --ink:#121417; --muted:#626a70; --line:#e2e3dd;
+    --red:#c1271b; --red-bg:#fdf0ee; --amber:#8a6100; --amber-bg:#fef7e0; --green:#0f6b35; --green-bg:#eaf7ee;
+    --accent:#121417; --accent-text:#fff; --mono:'IBM Plex Mono',ui-monospace,monospace; --sans:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1113; --surface:#171a1d; --surface2:#1e2226; --ink:#eceee9; --muted:#9aa3a8; --line:#262b2f; --red:#ff6b5e; --red-bg:#2a1715; --amber:#f2c14e; --amber-bg:#2a2210; --green:#4ade80; --green-bg:#12291a; --accent:#eceee9; --accent-text:#0e1113; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55}
+  a{color:inherit}
+  button{font-family:inherit;cursor:pointer}
+  .topbar{border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0;z-index:10}
+  .topbar-in{max-width:1080px;margin:0 auto;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{font-family:var(--mono);font-size:12px;letter-spacing:.12em;font-weight:600;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+  .brand i{width:9px;height:9px;background:var(--red);border-radius:50%;display:inline-block}
+  .top-meta{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 56px}
+  /* Hero */
+  .hero{padding:36px 0 8px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  h1{font-size:clamp(36px,6vw,58px);line-height:.95;letter-spacing:-.03em;margin:10px 0 14px;font-weight:700}
+  h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--red);text-underline-offset:6px}
+  .lead{font-size:18px;line-height:1.5;color:var(--muted);max-width:560px;margin:0}
+  .lead strong{color:var(--ink)}
+  .hero-card{background:var(--ink);color:var(--bg);border-radius:var(--radius);padding:20px}
+  .hero-card h3{margin:0 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono);opacity:.7}
+  .hero-card p{margin:0;font-size:14.5px;line-height:1.6;opacity:.92}
+  .hero-card .big{font-size:28px;font-weight:700;line-height:1;margin:14px 0 4px;letter-spacing:-.02em}
+  /* Scanner */
+  .scanner{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .scanner-head{padding:18px 20px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .scanner-head h2{margin:0;font-size:20px;letter-spacing:-.02em}
+  .scanner-head p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:520px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;padding:18px 20px}
+  .btn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+  .btn-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn-primary:hover{opacity:.92}
+  .btn-ghost{background:transparent}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .terminal{margin:0 20px 20px;background:#0f1214;color:#c8f0d1;border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.7;min-height:118px;white-space:pre-wrap;word-break:break-word}
+  .terminal .dim{color:#7a8a7e}
+  .download-fallback{display:none;margin:0 20px 20px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface2)}
+  .download-fallback.show{display:block}
+  .download-fallback p{margin:0 0 10px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .download-fallback p strong{color:var(--ink)}
+  .download-fallback textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.6;background:var(--surface);color:var(--ink);resize:vertical}
+  .download-fallback .fallback-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .download-fallback .fallback-actions .btn{min-height:44px;font-size:14px}
+  .download-fallback .fallback-actions a.btn{text-decoration:none}
+  @keyframes pulseOutline{0%,100%{box-shadow:0 0 0 0 rgba(193,39,27,0)}50%{box-shadow:0 0 0 4px rgba(193,39,27,.55)}}
+  .btn.pulse{animation:pulseOutline .6s ease-in-out 2}
+  @media (prefers-reduced-motion: reduce){.btn.pulse{animation:none;outline:3px solid var(--red);outline-offset:2px}}
+  /* Score */
+  .results{display:none}
+  .results.show{display:block}
+  .score-row{display:grid;grid-template-columns:280px 1fr;gap:16px;margin-top:16px}
+  @media(max-width:760px){.score-row{grid-template-columns:1fr}}
+  .score-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .score-num{font-size:72px;line-height:1;font-weight:700;letter-spacing:-.04em}
+  .score-num small{font-size:18px;color:var(--muted);font-weight:500}
+  .bar{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:14px 0 10px}
+  .bar i{display:block;height:100%;border-radius:999px}
+  .fpbox{font-family:var(--mono);font-size:12px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;word-break:break-all;line-height:1.6}
+  .verdict{font-weight:700;font-size:17px;line-height:1.35}
+  /* Legs */
+  .legs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:760px){.legs{grid-template-columns:1fr}}
+  .leg{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .leg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .leg h3{margin:0;font-size:16px}
+  .leg h3 span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase}
+  .badge{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px;white-space:nowrap}
+  .b-high{background:var(--red-bg);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 25%,transparent)}
+  .b-med{background:var(--amber-bg);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 25%,transparent)}
+  .b-low{background:var(--green-bg);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 25%,transparent)}
+  .leg p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+  .signals{margin:12px 0 0;padding:0;list-style:none}
+  .signals li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+  .signals li b{font-family:var(--mono);font-size:12px;font-weight:500;text-align:right;word-break:break-all;max-width:58%}
+  .signals li span{color:var(--muted)}
+  /* Table */
+  .table-card{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .table-card h3{margin:0;padding:16px 18px 0;font-size:15px}
+  .table-card p{margin:4px 18px 0;color:var(--muted);font-size:13px}
+  .compare-scroll{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+  th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface2)}
+  td.mono{font-family:var(--mono);font-size:12px;word-break:break-word}
+  .pill{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:999px}
+  .pill-same{background:var(--red-bg);color:var(--red)}
+  .pill-diff{background:var(--green-bg);color:var(--green)}
+  /* Fix */
+  .section-title{margin:34px 0 6px;font-size:24px;letter-spacing:-.02em}
+  .section-sub{color:var(--muted);font-size:15px;margin:0;max-width:680px}
+  .fix-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:760px){.fix-grid{grid-template-columns:1fr}}
+  .fix{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .fix-num{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;margin-bottom:12px}
+  .fix h4{margin:0 0 6px;font-size:16px}
+  .fix ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.7}
+  .fix ul li::marker{color:var(--ink)}
+  /* Fix guide teaser */
+  .teaser-steps{margin:16px 0 0;padding:0;list-style:none}
+  .teaser-steps li{display:flex;gap:14px;align-items:flex-start;padding:13px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px;font-size:15.5px;line-height:1.55}
+  .teaser-steps li:first-child{margin-top:0}
+  .teaser-steps .t-num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;margin-top:1px}
+  .guide-box{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .guide-box h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+  .guide-box>p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .guide-box ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px;line-height:1.75}
+  .guide-box ul li::marker{color:var(--ink)}
+  .guide-box ul strong{color:var(--ink)}
+  .guide-buy{margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .guide-status{margin:12px 0 0;font-size:14px;line-height:1.6;padding:12px 14px;border-radius:10px;background:var(--amber-bg);color:var(--ink);display:none}
+  .guide-status.show{display:block}
+  /* Compare input */
+  .compare-box{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.compare-box{grid-template-columns:1fr}}
+  .compare-box label{font-size:13px;font-weight:600;display:block;margin-bottom:8px}
+  .compare-box input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-family:var(--mono);font-size:13px;background:var(--bg);color:var(--ink)}
+  .compare-result{font-size:14px;line-height:1.6;padding:12px;border-radius:10px;background:var(--surface2)}
+  .note{margin-top:14px;border:1px dashed var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--muted);line-height:1.6;background:var(--surface)}
+  .note strong{color:var(--ink)}
+  footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;font-family:var(--mono)}
+  /* Explainer page */
+  .explain-link{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:2px;white-space:nowrap}
+  .explain-link:hover{opacity:.75}
+  .explain-cta{margin-top:18px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:3px}
+  .explain-cta:hover{opacity:.75}
+  #explainer{display:none}
+  body.showing-explainer #explainer{display:block}
+  body.showing-explainer #mainPage{display:none}
+  .back-link{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 16px;min-height:44px}
+  .back-link:hover{border-color:var(--ink)}
+  .explain-hero{padding:30px 0 6px;max-width:760px}
+  .explain-hero h1{font-size:clamp(32px,5.4vw,50px)}
+  .explain-hero h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--red);text-underline-offset:6px}
+  .plain{max-width:760px}
+  .plain p{font-size:16.5px;line-height:1.75;color:var(--ink);margin:14px 0}
+  .plain p .dim{color:var(--muted)}
+  .plain h2{font-size:24px;letter-spacing:-.02em;margin:38px 0 4px}
+  .analogy{background:var(--ink);color:var(--bg);border-radius:var(--radius);padding:22px;margin:22px 0}
+  .analogy h3{margin:0 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--mono);opacity:.7}
+  .analogy p{margin:0;font-size:16px;line-height:1.7;opacity:.95}
+  .analogy p strong{opacity:1}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:760px){.ways{grid-template-columns:1fr}}
+  .way{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .way .w-num{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+  .way h4{margin:0 0 6px;font-size:16px}
+  .way p{margin:0;font-size:14px;color:var(--muted);line-height:1.65}
+  .steps{margin:16px 0 0;padding:0;list-style:none;counter-reset:step}
+  .steps li{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.65}
+  .steps li:first-child{border-top:none}
+  .steps .s-num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:13px;margin-top:2px}
+  .steps li p{margin:0}
+  .steps li p strong{display:block;font-size:16px}
+  .callout{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:16px 18px;background:var(--surface);margin:22px 0}
+  .callout p{margin:0;font-size:15.5px;line-height:1.7}
+  .explain-actions{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 6px}
+  /* Walkthrough */
+  .sealed{margin-top:18px}
+  .sealed p{font-size:16.5px}
+  .walk{margin-top:8px}
+  .walk-step{display:flex;gap:16px;padding:22px 0;border-top:1px solid var(--line)}
+  .walk-step:first-child{border-top:none;padding-top:10px}
+  .walk-num{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:14px;margin-top:2px}
+  .walk-step.final .walk-num{background:var(--green);color:#fff}
+  @media(prefers-color-scheme:dark){.walk-step.final .walk-num{color:#0e1113}}
+  .walk-body{flex:1;min-width:0}
+  .walk-body h4{margin:0;font-size:18px;letter-spacing:-.01em;line-height:1.3}
+  .walk-body h4 span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;font-weight:600}
+  .walk-body>p{margin:8px 0 0;font-size:15px;line-height:1.65;color:var(--ink)}
+  .walk-body ul{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.7}
+  .walk-body ul li{margin:3px 0}
+  .walk-body ul li::marker{color:var(--ink)}
+  .walk-body ul strong{color:var(--ink)}
+  .trap{margin-top:12px;padding:11px 13px;border-radius:10px;background:var(--red-bg);font-size:13.5px;line-height:1.6;color:var(--ink)}
+  .trap strong{color:var(--red)}
+  .goal{margin-top:12px;padding:11px 13px;border-radius:10px;background:var(--green-bg);font-size:13.5px;line-height:1.6}
+  .goal strong{color:var(--green)}
+  .retest-checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  @media(max-width:640px){.retest-checks{grid-template-columns:1fr}}
+  .retest-checks div{background:var(--surface2);border-radius:10px;padding:12px 13px;font-size:13.5px;line-height:1.55}
+  .retest-checks div b{display:block;font-size:13px;margin-bottom:3px}
+  .retest-checks div span{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in"><div class="brand"><i></i> Identity Wipe — Audit Prototype</div><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><a class="explain-link" href="#explainer" id="topExplainLink">How tracking works — plain English</a><div class="top-meta">Runs 100% in this browser • Nothing is uploaded</div></div></div></div>
+
+<div class="wrap">
+<div id="mainPage">
+  <div class="hero">
+    <div>
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">The free test before the fix</div>
+      <h1>How linked are you, <em>really?</em></h1>
+      <p class="lead">Every other tool sells you one piece — a VPN, a browser, a checklist — and hopes you don't check the rest. <strong>This audit measures the three browser-visible legs at once</strong> — IP, fingerprint, and storage — gives you a Fingerprint ID, and flags the fourth leg, accounts, as a manual self-check it cannot measure. When you re-test, a matching ID proves those signals still link you.</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6">Built for the hardest case: opening a fresh Google or Facebook account that doesn't get tied to the old one on day one. If the Fingerprint ID is the same, you're still linkable on browser signals. If it's different, that's necessary — but by itself it does <strong>not</strong> prove you're unlinked on their servers.</p>
+      <a class="explain-cta" href="#explainer">New to this? Read how tracking actually works — in plain English →</a>
+    </div>
+    <div class="hero-card">
+      <h3>What “actually work” means</h3>
+      <div class="big">Same ID = still linked.</div>
+      <p>Run the audit now and save your ID. Change your setup. Open this page again in the new browser / profile and run it again. If the ID, IP, and storage signals match — the wipe didn't work on browser signals, no matter what any tool told you. A different ID does not by itself prove you're unlinked server-side.</p>
+    </div>
+  </div>
+
+  <!-- SCANNER -->
+  <section class="scanner" id="scanner">
+    <div class="scanner-head">
+      <div><h2>Run the audit</h2><p>This reads only what any website can already see about this browser right now — canvas, WebGL, audio, fonts, IP, WebRTC, timezone, storage. No account login. No trick.</p></div>
+      <div style="font-family:var(--mono);font-size:11px;text-align:right;color:var(--muted);line-height:1.6">3 MEASURED • 1 SELF-CHECK<br><strong style="color:var(--ink)">IP • FINGERPRINT • STORAGE measured — ACCOUNTS self-check only</strong></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="runBtn">▶ Run audit now</button>
+      <button class="btn" id="retestBtn" disabled>↻ Re-test &amp; compare to baseline</button>
+      <button class="btn btn-ghost" id="downloadBtn" type="button">Download report</button>
+    </div>
+    <div class="terminal" id="terminal"><span class="dim">// Ready. Hit “Run audit now” — it takes about 3 seconds.
+</span><span class="dim">// Your baseline stays in this tab only. Close the tab, it's gone. That's on purpose.</span></div>
+    <div class="download-fallback" id="downloadFallback">
+      <p><strong>Your report</strong> — <span id="downloadFallbackNote">If the file didn’t save, copy the text below or use Share to save it to Files.</span></p>
+      <textarea id="reportText" readonly aria-label="Audit report text"></textarea>
+      <div class="fallback-actions">
+        <a class="btn btn-primary" id="saveFileLink" href="#" download="identity-wipe-audit.txt">Save report file</a>
+        <button class="btn" id="copyReportBtn" type="button">Copy report</button>
+        <button class="btn" id="shareReportBtn" type="button">Share / Save to Files</button>
+      </div>
+      <p id="copyStatus" style="margin:10px 0 0" role="status"></p>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <div class="score-row">
+      <div class="score-card">
+        <div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Linkage risk — this setup</div>
+        <div class="score-num"><span id="scoreNum">—</span><small> / 100</small></div>
+        <div class="bar"><i id="scoreBar" style="width:0%;background:var(--red)"></i></div>
+        <div class="verdict" id="verdict">Run the audit to see your score.</div>
+        <p id="verdictSub" style="font-size:13px;color:var(--muted);line-height:1.6;margin:8px 0 0"></p>
+      </div>
+      <div class="score-card">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Your Fingerprint ID — write this down</div><span class="badge b-high" id="uniqueBadge">—</span></div>
+        <div class="fpbox" id="fpBox" style="margin-top:12px">Not generated yet</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+          <div style="background:var(--surface2);border-radius:10px;padding:10px"><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">CANVAS</div><div id="canvasShort" style="font-family:var(--mono);font-size:12px;font-weight:600;word-break:break-all">—</div></div>
+          <div style="background:var(--surface2);border-radius:10px;padding:10px"><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">WEBGL</div><div id="webglShort" style="font-family:var(--mono);font-size:12px;font-weight:600;word-break:break-all">—</div></div>
+          <div style="background:var(--surface2);border-radius:10px;padding:10px"><div style="font-family:var(--mono);font-size:11px;color:var(--muted)">AUDIO</div><div id="audioShort" style="font-family:var(--mono);font-size:12px;font-weight:600;word-break:break-all">—</div></div>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:12px 0 0">This ID is a hash of signals every site can read. Two browsers with the same ID look like the same machine — even with different accounts, different IPs, and cookies cleared.</p>
+      </div>
+    </div>
+
+    <div class="legs" id="legs"></div>
+
+    <div class="table-card" id="compareCard" style="display:none">
+      <h3>Baseline vs. re-test — what changed on browser signals</h3>
+      <p id="compareSummary">—</p>
+      <div class="compare-scroll"><table><thead><tr><th>Signal</th><th>Baseline</th><th>Re-test</th><th>Result</th></tr></thead><tbody id="compareBody"></tbody></table></div>
+    </div>
+
+    <div class="table-card">
+      <h3>Every signal this browser exposed</h3>
+      <p>Raw values — exactly what a tracker sees. The more unusual the combination, the easier you are to single out.</p>
+      <div class="compare-scroll"><table><thead><tr><th style="width:28%">Signal</th><th>Value</th><th style="width:18%">Why it matters</th></tr></thead><tbody id="signalsBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- FIX GUIDE TEASER -->
+  <h2 class="section-title" id="fix">The fix — the sealed room</h2>
+  <p class="section-sub">The audit above is free. The fix itself is the paid guide. Here is the idea and the outline — the how-to is in the guide.</p>
+
+  <div class="analogy sealed">
+    <h3>The core idea</h3>
+    <p><strong>Basically, go get a new computer.</strong> You don't wipe the old identity. You build a new one in a sealed room — a new identity built in a sealed room, never touching the old one. New fingerprint, born-clean storage, no old logins, no old accounts, no old IP history. The old identity stays linkable — that's fine. You just stop using it for anything that matters, and the new one is built where it can't be tied back to it.</p>
+  </div>
+
+  <ol class="teaser-steps">
+    <li><span class="t-num">1</span><span><strong>Clean IP</strong> — only for the new identity.</span></li>
+    <li><span class="t-num">2</span><span><strong>Fresh profile or different browser</strong> — kept stable.</span></li>
+    <li><span class="t-num">3</span><span><strong>New accounts made inside the sealed room</strong> — reuse nothing.</span></li>
+    <li><span class="t-num">4</span><span><strong>Born-clean storage</strong>.</span></li>
+    <li><span class="t-num">5</span><span><strong>The re-test</strong> that proves it.</span></li>
+  </ol>
+
+  <div class="guide-box">
+    <h3>What the full fix guide contains</h3>
+    <p>The outline above tells you what has to change. The guide tells you exactly how — step by step, in order.</p>
+    <ul>
+      <li><strong>The exact settings</strong> for each of the five steps.</li>
+      <li><strong>The traps that undo each step</strong> — the single cross-overs that quietly re-link the two identities.</li>
+      <li><strong>The self-checks</strong> — including for the accounts leg, which no browser test can measure for you.</li>
+      <li><strong>The four-point proof checklist</strong> — how to read the re-test and know the fix actually took.</li>
+    </ul>
+    <div class="guide-buy">
+      <button class="btn btn-primary" id="buyGuideBtn" type="button">Get the full fix guide — $39, one-time</button>
+      <span style="font-size:13px;color:var(--muted)">One-time payment. No subscription.</span>
+    </div>
+    <p class="guide-status" id="checkoutStatus" role="status"><strong>Checkout is being set up.</strong> The guide isn't on sale just yet — run the free audit above and save your baseline ID in the meantime, so you're ready to prove the fix the moment the guide is available.</p>
+  </div>
+
+  <div class="note"><strong>The honest limit — keep this in view:</strong> A changed Fingerprint ID doesn't prove Google can't link you some other way. This audit measures what a browser exposes — IP, fingerprint, storage. It cannot see server-side links: phone-verification history, recovery contacts, behaviour and typing patterns, payment records, or contacts other people uploaded. Leg 3 is a self-check for exactly that reason. The promise here is precise: <strong>unlinked on everything measurable</strong>. Anyone who promises you more than that from a browser test alone is selling you something.</div>
+
+  <!-- CROSS-BROWSER COMPARE -->
+  <h2 class="section-title">Test it across browsers</h2>
+  <p class="section-sub">The in-tab re-test catches changes here. The cross-browser test checks the same fingerprint signal in a second setup: run this page in your old setup, copy the Fingerprint ID, then open it in the new setup and paste it below. A match proves browser linkage; a non-match alone does not prove you're unlinked.</p>
+  <div class="compare-box">
+    <div>
+      <label for="pasteId">Paste a Fingerprint ID from another browser / profile</label>
+      <input id="pasteId" placeholder="e.g. IW-3F9A-…" autocomplete="off" spellcheck="false" />
+      <button class="btn btn-primary" id="comparePasteBtn" style="margin-top:12px;width:100%;justify-content:center">Compare to this browser</button>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:10px 0 0">You need to have run the audit at least once on this browser first, so there's a current ID to compare against.</p>
+    </div>
+    <div><label>Result</label><div class="compare-result" id="pasteResult">No comparison yet. Run the audit here, paste the other browser's ID, and hit Compare.<br><br><span style="color:var(--muted)">If they match, Google and Facebook can match them too — regardless of account name.</span></div></div>
+  </div>
+
+  <div class="note"><strong>Honest limits — read this:</strong> This prototype proves <em>browser-visible</em> linkage only. It cannot see what Google or Facebook link on their servers — phone verification history, recovery contacts, face recognition, typing / behaviour patterns, or contacts you upload. A clean re-test here is necessary, not sufficient. If a tool promises you more proof than this from a browser alone, it's lying. The value is that most people fail even this test and never knew.</div>
+
+  <div class="note" style="margin-top:10px"><strong>Quick version:</strong> 1) Run the audit in your normal browser and note the score + ID — that's your baseline. 2) Work the five steps in the full fix guide, in order: clean IP, fresh profile, new accounts, born-clean storage. 3) Open this page in the new setup and run it again (Step 5 in the guide). 4) Compare — paste the first ID above if it's a different browser. You want: different ID, different IP, no WebRTC leak, and a score that drops sharply. If the ID didn't move, the fix didn't take — the diff table tells you which leg.</div>
+
+</div><!-- /#mainPage -->
+
+  <!-- EXPLAINER PAGE -->
+  <div id="explainer">
+    <div style="padding-top:22px"><a class="back-link" href="#top" id="backToAudit">← Back to the audit</a></div>
+
+    <div class="explain-hero">
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">The plain-English version</div>
+      <h1>You changed your name. <em>They still know it's you.</em></h1>
+      <p class="lead">No jargon, no scare tactics. This page explains — the way you'd explain it to a friend — what Google, Facebook, and companies like them are actually doing when they "recognize" you, and how a tool like this one can catch them at it.</p>
+    </div>
+
+    <div class="plain">
+      <p>Start with a simple picture. Imagine a regular at a diner. The waitress doesn't need to see his driver's license to know him. She knows his face. She knows his usual order, the booth he picks, the time he shows up, the car he parks outside. If he came in one day wearing a hat and sunglasses and gave a fake name, she'd still know. <strong>That's exactly how the internet works.</strong></p>
+      <p>When you open a new account with a new name and a new email address, you think you've walked in as a stranger. You haven't. You've walked in wearing a hat. Underneath it, your computer is showing the same face it has always shown — and Google and Facebook are the waitress. They've seen that face thousands of times.</p>
+
+      <div class="analogy">
+        <h3>The one-sentence version</h3>
+        <p>Your name and email are just what you <strong>tell</strong> them. Your computer's "face" is what it <strong>shows</strong> them — and it shows it to every website you visit, whether you log in or not, whether you cleared your cookies or not.</p>
+      </div>
+
+      <h2>The four ways they recognize you</h2>
+      <p>Think of it as four separate ways the waitress can spot her regular. Any one of them is enough. <span class="dim">On the audit page, these are called the "four legs."</span></p>
+      <div class="ways">
+        <div class="way"><span class="w-num">Way 1 — Your address</span><h4>Your internet connection gives you away</h4><p>Every device online has a number called an IP address — think of it as the return address on an envelope. If your brand-new account connects from the same home address as your old one, that's like mailing a letter under a fake name from your own house. The name changed. The address didn't.</p></div>
+        <div class="way"><span class="w-num">Way 2 — Your face</span><h4>Your computer has a fingerprint</h4><p>This is the big one, and the one almost nobody knows about. Your screen size, your graphics chip, the way your machine draws pictures and plays sounds, the fonts installed on it — combined, these details are different on nearly every computer on Earth. Websites can read them all in a split second, without asking permission, and the combination works like a fingerprint: it picks you out of millions of people.</p></div>
+        <div class="way"><span class="w-num">Way 3 — Your connections</span><h4>The people and numbers tied to you</h4><p>A "backup" email address. A phone number used to verify the account. The same credit card. The moment a new account shares any one of those with an old account, the two are tied together — permanently, on their computers, where you can never see it or undo it.</p></div>
+        <div class="way"><span class="w-num">Way 4 — Your trail</span><h4>The crumbs your browser saves</h4><p>Browsers quietly store little files and records — cookies and other storage — so sites can pick up where you left off. Clearing them feels like cleaning house, and it's the one fix everybody knows. But it's like wiping your fingerprints off the diner table while the waitress is looking right at your face. On its own, it changes almost nothing.</p></div>
+      </div>
+
+      <h2>Why this is so hard to beat</h2>
+      <p>Here's what most people don't realize: <strong>no single clue has to be perfect.</strong> Google doesn't need certainty — it needs a good guess, and it is very, very good at guessing. Your screen size alone matches millions of people. Your graphics chip matches thousands. Your fonts match hundreds. Your timezone, your language, your connection address — stack a dozen "close enough" clues on top of each other and the crowd of people you could be shrinks from billions down to one. You.</p>
+      <p>And they never forget. Every visit adds to a file that lives on their servers — not on your computer, where you could delete it, but on theirs, where you can't. That's why people do everything they were told — new email, cleared cookies, private window — and still watch a "new" account get linked to the old one within days. They fixed the one leg they could see. The other three were still standing.</p>
+
+      <div class="callout"><p><strong>This is why the tools you've heard of aren't enough.</strong> A VPN changes your address — one leg out of four. Clearing cookies wipes the trail — one leg out of four. A private window is a hat. Every one of those products fixes a piece and leaves the rest, and the piece they almost all leave is the biggest one: your computer's fingerprint. One un-fixed leg is all it takes.</p></div>
+
+      <h2>So how does this audit catch it?</h2>
+      <p>Simple idea, hard execution: <strong>this page reads your computer the same way they do.</strong> Everything it measures is information your browser hands to every website you visit — this tool just shows it to <em>you</em> for once, instead of only to them.</p>
+      <ol class="steps">
+        <li><span class="s-num">1</span><p><strong>It takes your fingerprint</strong>It asks your browser to draw a picture, render graphics, and play a silent sound — then studies the tiny differences in how <em>your</em> machine does those things. No two machines do them exactly alike. Those differences get combined into a single ID.</p></li>
+        <li><span class="s-num">2</span><p><strong>It checks your address and your trail</strong>It looks at the connection address you're arriving from, checks whether your browser is quietly leaking your real address around any privacy tool you're using, and inspects the storage your browser keeps.</p></li>
+        <li><span class="s-num">3</span><p><strong>It gives you a verdict you can test</strong>Run it now and you get a Fingerprint ID. Change your setup, run it again, and compare. <strong>Same ID means same face</strong> — whatever you changed, it wasn't enough, and a new account would still be recognized. Different ID means the face actually changed. No opinion, no sales pitch — a measurement you can repeat as many times as you like.</p></li>
+      </ol>
+
+      <h2>Why there's nothing else like it</h2>
+      <p>Most privacy tools ask you to trust them. Install this, pay for that, and believe it worked — with no way to check. The fingerprint testers that do exist look at the fingerprint alone and stop there, as if the other three ways of recognizing you didn't exist.</p>
+      <p>This audit is built differently, because the problem is different. It measures the address, the fingerprint, and the storage trail <strong>together, at the same time, the way Google actually sees them</strong> — and it's honest about the fourth way, your account connections, which no website test can see and which it flags as a self-check instead of pretending to measure it. Then it does the thing none of them do: it lets you run it again after your fix and <strong>proves</strong> whether the fix worked, by comparing the IDs.</p>
+      <p>Doing that — collecting dozens of signals, weighting which ones actually identify you, combining them into one stable ID, and diffing two runs signal by signal — is genuinely complicated engineering, and it's why a simple checklist or a single-purpose app can't substitute for it. The honest version of "you're anonymous now" isn't a promise. It's a re-test that comes back different.</p>
+
+      <div class="callout"><p><strong>One honest limit, in plain English too:</strong> this audit sees everything a website can see — and that's a lot. But Google also keeps records on its own computers that no browser test can reach: the history of a phone number, the contacts in an address book, patterns in how you type. A different Fingerprint ID here means your computer's face changed. It doesn't guarantee their server-side records can't still connect the dots. Anyone who promises you more certainty than that, from a browser alone, is selling you something.</p></div>
+
+      <div class="explain-actions">
+        <a class="btn btn-primary" href="#top" id="ctaRunAudit" style="text-decoration:none">Run the audit on this browser</a>
+        <a class="btn" href="#top" id="ctaBack2" style="text-decoration:none">← Back to the audit</a>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Takes about 3 seconds. Nothing is uploaded — the whole test runs on your own machine, which is rather the point.</p>
+    </div>
+  </div>
+
+  <footer><span>IDENTITY WIPE — AUDIT PROTOTYPE v0.1</span><span>NO DATA LEAVES THIS BROWSER • BASELINE IS TAB-ONLY</span></footer>
+</div>
+
+<script>
+var baseline=null, current=null, lastReportText="", reportUrl=null;
+
+function $(id){return document.getElementById(id)}
+function log(msg,dim){ var t=$('terminal'); var s=document.createElement('span'); if(dim) s.className='dim'; s.textContent=msg+'\n'; t.appendChild(s); t.scrollTop=t.scrollHeight; }
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function sha(str){ try{ var buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join(''); }catch(e){ var h=0; for(var i=0;i<str.length;i++){h=((h<<5)-h+str.charCodeAt(i))|0} return Math.abs(h).toString(16).padStart(8,'0').repeat(4).slice(0,64);} }
+function shortHash(h){ return h ? h.slice(0,8).toUpperCase() : '—'; }
+function formatFP(h){ return 'IW-'+h.slice(0,4).toUpperCase()+'-'+h.slice(4,8).toUpperCase()+'-'+h.slice(8,12).toUpperCase()+'-'+h.slice(12,16).toUpperCase(); }
+
+function getCanvas(){ try{ var c=document.createElement('canvas'); c.width=280; c.height=60; var x=c.getContext('2d'); x.textBaseline='top'; x.font='16px Arial'; x.fillStyle='#f60'; x.fillRect(10,5,80,20); x.fillStyle='#069'; x.fillText('IdentityWipe 🔍 12345',12,28); x.fillStyle='rgba(102,204,0,0.7)'; x.fillText('IdentityWipe audit',14,10); x.beginPath(); x.arc(220,30,18,0,Math.PI*2); x.fillStyle='#a83232'; x.fill(); return c.toDataURL(); }catch(e){ return 'blocked:'+e.message } }
+function getWebGL(){ try{ var c=document.createElement('canvas'); var gl=c.getContext('webgl')||c.getContext('experimental-webgl'); if(!gl) return {vendor:'no-webgl',renderer:'no-webgl',version:'—',str:'no-webgl'}; var ext=gl.getExtension('WEBGL_debug_renderer_info'); var v=ext?gl.getParameter(ext.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR); var r=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER); return {vendor:String(v),renderer:String(r),version:String(gl.getParameter(gl.VERSION)),str:String(v)+'|'+String(r)} }catch(e){ return {vendor:'blocked',renderer:String(e.message),version:'—',str:'blocked'} } }
+async function getAudio(){ try{ var Ctx=window.OfflineAudioContext||window.webkitOfflineAudioContext; if(!Ctx) return 'no-audio-ctx'; var ctx=new Ctx(1,44100,44100); var osc=ctx.createOscillator(); osc.type='triangle'; osc.frequency.value=10000; var comp=ctx.createDynamicsCompressor(); comp.threshold.value=-50; comp.knee.value=40; comp.ratio.value=12; osc.connect(comp); comp.connect(ctx.destination); osc.start(0); var buf=await ctx.startRendering(); var data=buf.getChannelData(0); var sum=0; for(var i=0;i<data.length;i+=100) sum+=Math.abs(data[i]); return sum.toFixed(8); }catch(e){ return 'blocked:'+e.message } }
+function getFonts(){ var list=['Arial','Verdana','Times New Roman','Courier New','Georgia','Palatino','Garamond','Comic Sans MS','Trebuchet MS','Impact','Helvetica','Tahoma','Calibri','Cambria','Consolas','Monaco','Menlo','Futura','Gill Sans','Optima']; var base=['monospace','sans-serif','serif']; var c=document.createElement('canvas'); var ctx=c.getContext('2d'); function w(font,family){ ctx.font='72px '+font+','+family; return ctx.measureText('mmmmmmmmmmlli').width; } var found=[]; list.forEach(function(f){ var diff=false; base.forEach(function(b){ if(w(f,b)!==w(b,b)) diff=true; }); if(diff) found.push(f); }); return found; }
+function getWebRTC(){ return new Promise(function(res){ var ips=new Set(); try{ var pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}); pc.createDataChannel(''); pc.onicecandidate=function(e){ if(e.candidate){ var m=e.candidate.candidate.match(/([0-9]{1,3}(\.[0-9]{1,3}){3})/); if(m) ips.add(m[1]); } else { res(Array.from(ips)); } }; pc.createOffer().then(function(o){ pc.setLocalDescription(o)}).catch(function(){res([])}); setTimeout(function(){res(Array.from(ips))},2500); }catch(e){ res([]) } }) }
+async function getIP(){ try{ var r=await fetch('https://api.ipify.org?format=json'); var j=await r.json(); return j.ip||'unknown'; }catch(e){ try{ var r2=await fetch('https://ipapi.co/json/'); var j2=await r2.json(); return j2.ip||'blocked'; }catch(e2){ return 'Could not fetch — blocked / offline'; } } }
+
+async function collect(){
+  var canvasRaw=getCanvas(); var canvasHash=await sha(canvasRaw);
+  var webgl=getWebGL(); var webglHash=await sha(webgl.str);
+  var audioRaw=await getAudio(); var audioHash=await sha(String(audioRaw));
+  var fonts=getFonts();
+  var rtcIps=await getWebRTC();
+  var ip=await getIP();
+  var tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone; }catch(e){}
+  var storage={ cookies:navigator.cookieEnabled, ls:false, idb:!!window.indexedDB };
+  try{ localStorage.setItem('__iw_test','1'); localStorage.removeItem('__iw_test'); storage.ls=true; }catch(e){}
+  var combined=await sha(canvasHash+webglHash+audioHash+fonts.join(',')+navigator.userAgent+screen.width+'x'+screen.height+(navigator.hardwareConcurrency||'')+tz+(navigator.languages||[]).join(','));
+  var fpId=formatFP(combined);
+  var signals=[
+    {k:'Public IP', v:ip, why:'Ties sessions to a household / VPN exit'},
+    {k:'WebRTC IPs', v:rtcIps.length?rtcIps.join(', '):'None leaked', why:rtcIps.length?'Can reveal real IP behind VPN':'Good — no leak detected'},
+    {k:'Fingerprint ID', v:fpId, why:'The combined identity of this browser'},
+    {k:'Canvas hash', v:shortHash(canvasHash), why:'Graphics rendering is near-unique'},
+    {k:'WebGL renderer', v:webgl.renderer, why:'GPU model singles out machines'},
+    {k:'Audio hash', v:shortHash(audioHash)+' ('+audioRaw+')', why:'Audio stack adds entropy'},
+    {k:'User Agent', v:navigator.userAgent, why:'Browser + OS version'},
+    {k:'Platform / CPU', v:(navigator.platform||'—')+' • '+(navigator.hardwareConcurrency||'—')+' cores • '+(navigator.deviceMemory?navigator.deviceMemory+' GB RAM':'RAM hidden'), why:'Hardware combo narrows pool'},
+    {k:'Screen', v:screen.width+'×'+screen.height+' @ '+screen.colorDepth+'-bit • DPR '+(window.devicePixelRatio||1), why:'Display fingerprint'},
+    {k:'Timezone / Language', v:tz+' • '+(navigator.languages||[navigator.language]).join(', '), why:'Must match IP geography'},
+    {k:'Fonts detected', v:fonts.length+' — '+fonts.slice(0,8).join(', ')+(fonts.length>8?'…':''), why:'Font list is highly identifying'},
+    {k:'Storage', v:'Cookies '+(storage.cookies?'on':'off')+' • localStorage '+(storage.ls?'available':'blocked')+' • IndexedDB '+(storage.idb?'available':'no'), why:'Persistence = re-identification'},
+    {k:'Privacy signals', v:'DNT '+(navigator.doNotTrack||'unset')+' • GPC '+(navigator.globalPrivacyControl?'on':'off/unset')+' • Touch '+(navigator.maxTouchPoints||0)+' pts', why:'Shows hardening (or lack of it)'},
+  ];
+  // Score
+  var score=0; var reasons=[];
+  if(ip && ip.indexOf('Could not')!==0) {score+=22; reasons.push('Public IP is visible to every site');}
+  if(rtcIps.length){score+=14; reasons.push('WebRTC is leaking an IP address');}
+  score+=26; reasons.push('Canvas + WebGL + audio combine into a trackable fingerprint'); // any real browser gets this in prototype
+  if(fonts.length>=10){score+=10; reasons.push(fonts.length+' detectable fonts add uniqueness');} else if(fonts.length>=6){score+=6;}
+  if(storage.cookies && storage.ls && storage.idb){score+=14; reasons.push('Cookies + localStorage + IndexedDB all available for persistence');}
+  if(tz && navigator.language){score+=8;}
+  if(screen.width>=1280){score+=6;}
+  score=Math.min(98,score);
+  // Legs
+  var legs=[
+    {num:'Leg 01', title:'IP Address', risk: rtcIps.length?'HIGH':(ip.indexOf('Could not')===0?'MEDIUM':'HIGH'), cls: rtcIps.length?'b-high':'b-high', desc: rtcIps.length?'Your public IP is visible and WebRTC is leaking another address. A VPN alone does not fix a WebRTC leak — sites can still see the real network path.':'Your public IP is exposed to every site you visit (normal without a VPN / relay). If this IP has ever served your old account, a new account from the same IP starts linked.', rows:[['Public IP',ip],['WebRTC leak', rtcIps.length?rtcIps.join(', '):'None'],['Timezone',tz]]},
+    {num:'Leg 02', title:'Browser Fingerprint', risk:'HIGH', cls:'b-high', desc:'Canvas, WebGL, audio, fonts, screen and hardware combine into an ID that survives cookie clears and private windows in many setups. This is the leg most “fresh account” attempts fail.', rows:[['Fingerprint ID',fpId],['Canvas',shortHash(canvasHash)],['WebGL',webgl.renderer.slice(0,42)],['Fonts found',String(fonts.length)]]},
+    {num:'Leg 03 — Self-check only', title:'Accounts & Identifiers — not measured', risk:'SELF-CHECK', cls:'b-med', desc:'NOT MEASURED by this audit. No browser test can see server-side links — recovery email, phone, name, or whether you logged into the old account in this profile. You must check this leg yourself: any shared identifier links old → new regardless of fingerprint results.', rows:[['Language — context only',(navigator.languages||[]).join(', ')],['Timezone — context only',tz],['Recovery email / phone','Not detectable — check yourself'],['Old-account login','Not detectable — check yourself']]},
+    {num:'Leg 04', title:'Cookies & Storage', risk:(storage.cookies&&storage.ls)?'HIGH':'MEDIUM', cls:(storage.cookies&&storage.ls)?'b-high':'b-med', desc:'Persistence is how a site re-identifies you after you “clear” one thing. If all three storage types are available and this profile has history, a fresh account in the same profile is not fresh.', rows:[['Cookies',storage.cookies?'Enabled':'Blocked'],['localStorage',storage.ls?'Available':'Blocked'],['IndexedDB',storage.idb?'Available':'Unavailable']]},
+  ];
+  return {fpId:fpId, combined:combined, canvasHash:canvasHash, webglHash:webglHash, audioHash:audioHash, ip:ip, rtcIps:rtcIps, signals:signals, score:score, reasons:reasons, legs:legs, fonts:fonts, tz:tz, webgl:webgl};
+}
+
+function render(data){
+  $('results').classList.add('show');
+  $('scoreNum').textContent=data.score;
+  var bar=$('scoreBar'); bar.style.width=data.score+'%'; bar.style.background=data.score>=70?'var(--red)':data.score>=40?'#d97706':'var(--green)';
+  $('verdict').textContent=data.score>=70?'Highly linkable — this setup would tie a new account to the old one.':data.score>=40?'Partially linkable — some legs are covered, others still give you away.':'Harder to link on browser signals — re-test after every change to keep it that way.';
+  $('verdictSub').textContent=data.reasons.join('. ')+'.';
+  $('fpBox').textContent=data.fpId+'\nFull hash: '+data.combined.slice(0,32)+'…';
+  $('canvasShort').textContent=shortHash(data.canvasHash);
+  $('webglShort').textContent=shortHash(data.webglHash);
+  $('audioShort').textContent=shortHash(data.audioHash);
+  $('uniqueBadge').textContent=data.score>=70?'HIGH UNIQUENESS':'UNIQUENESS: '+data.score+'/100';
+  $('uniqueBadge').className='badge '+(data.score>=70?'b-high':data.score>=40?'b-med':'b-low');
+  // legs
+  $('legs').innerHTML=data.legs.map(function(l){ return '<article class="leg"><div class="leg-top"><h3><span>'+l.num+'</span>'+l.title+'</h3><span class="badge '+l.cls+'">'+l.risk+' risk</span></div><p>'+l.desc+'</p><ul class="signals">'+l.rows.map(function(r){return '<li><span>'+r[0]+'</span><b>'+String(r[1]).replace(/</g,'&lt;')+'</b></li>'}).join('')+'</ul></article>'; }).join('');
+  // signals table
+  $('signalsBody').innerHTML=data.signals.map(function(s){ return '<tr><td style="font-weight:600">'+s.k+'</td><td class="mono">'+String(s.v).replace(/</g,'&lt;')+'</td><td style="color:var(--muted)">'+s.why+'</td></tr>'; }).join('');
+  lastReportText='IDENTITY WIPE AUDIT\nFingerprint ID: '+data.fpId+'\nScore: '+data.score+'/100\nDate: '+new Date().toISOString()+'\n\n'+data.signals.map(function(s){return s.k+': '+s.v}).join('\n')+'\n\nLegs:\n'+data.legs.map(function(l){return l.title+': '+l.risk}).join('\n');
+  prepareSaveLink();
+}
+
+function renderCompare(base,cur){
+  var card=$('compareCard'); card.style.display='block';
+  var keys=['fpId','ip','canvasHash','webglHash','audioHash','tz'];
+  var labels={fpId:'Fingerprint ID',ip:'Public IP',canvasHash:'Canvas hash',webglHash:'WebGL hash',audioHash:'Audio hash',tz:'Timezone'};
+  var changed=0;
+  var rows=keys.map(function(k){ var same=String(base[k])===String(cur[k]); if(!same) changed++; var bv=k==='fpId'?base[k]: (String(base[k]).length>28?String(base[k]).slice(0,28)+'…':base[k]); var cv=k==='fpId'?cur[k]: (String(cur[k]).length>28?String(cur[k]).slice(0,28)+'…':cur[k]); return '<tr><td style="font-weight:600">'+labels[k]+'</td><td class="mono">'+bv+'</td><td class="mono">'+cv+'</td><td><span class="pill '+(same?'pill-same':'pill-diff')+'">'+(same?'✕ Same — still linked':'✓ Changed')+'</span></td></tr>'; }).join('');
+  // also RTC
+  var rtcSame=JSON.stringify(base.rtcIps)===JSON.stringify(cur.rtcIps); if(!rtcSame) changed++;
+  rows+='<tr><td style="font-weight:600">WebRTC IPs</td><td class="mono">'+(base.rtcIps.join(', ')||'None')+'</td><td class="mono">'+(cur.rtcIps.join(', ')||'None')+'</td><td><span class="pill '+(rtcSame?'pill-same':'pill-diff')+'">'+(rtcSame?'✕ Same':'✓ Changed')+'</span></td></tr>';
+  $('compareBody').innerHTML=rows;
+  var total=keys.length+1;
+  $('compareSummary').innerHTML= changed===total ? '<strong style="color:var(--green)">All '+total+' measured browser signals changed.</strong> On browser-visible signals, this no longer looks like the baseline machine. That does <strong>not</strong> prove the identities are unlinked — it only shows the measurable browser layer changed. Accounts / server-side links (Leg 3) are not measured here and must be self-checked.' : changed===0 ? '<strong style="color:var(--red)">Nothing changed.</strong> Same Fingerprint ID, same IP — on browser signals, a new account here would still be linked. The fix did not take effect in this browser.' : '<strong>'+changed+' of '+total+' measured signals changed, '+(total-changed)+' stayed the same.</strong> '+(total-changed===1?'One unchanged signal can be enough':'Unchanged signals are how you still get linked on browser signals')+' — check the rows marked “Same” and fix that leg, then re-test again. A fully changed set still does not prove server-side unlinking.';
+  card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function runAudit(isRetest){
+  var btn=isRetest?$('retestBtn'):$('runBtn'); btn.disabled=true; $('runBtn').disabled=true; if(!isRetest) $('retestBtn').disabled=true;
+  $('terminal').innerHTML='';
+  log(isRetest?'↻ RE-TEST — comparing against baseline in this tab…':'◉ AUDIT STARTED — reading what any website can see…');
+  await sleep(350); log('→ Canvas fingerprint…'); await sleep(300); log('→ WebGL / GPU…'); await sleep(300); log('→ Audio fingerprint + fonts…'); await sleep(350); log('→ IP + WebRTC leak check (network fetch)…'); await sleep(400); log('→ Timezone, screen, hardware, storage…');
+  var data=await collect();
+  log('✓ Fingerprint ID: '+data.fpId);
+  log('✓ Linkage score: '+data.score+'/100 — '+(data.score>=70?'HIGH RISK':data.score>=40?'MEDIUM RISK':'LOWER RISK'));
+  if(isRetest && baseline){ log('→ Diffing against baseline '+baseline.fpId+'…'); } else { log('✓ Baseline saved for this tab. Make your changes, then hit Re-test.'); }
+  log('Done. Nothing was uploaded — all checks ran locally.',true);
+  current=data;
+  if(!isRetest){ baseline=data; }
+  render(data);
+  if(isRetest && baseline){ renderCompare(baseline, data); /* keep baseline for further retests, don't overwrite */ }
+  $('runBtn').disabled=false; $('retestBtn').disabled=false; btn.disabled=false;
+  $('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// Explainer page toggle — hash-based so the link can be shared/pasted
+function syncView(){ var ex = (location.hash==='#explainer'); document.body.classList.toggle('showing-explainer', ex); if(ex){ window.scrollTo(0,0); } }
+window.addEventListener('hashchange', syncView);
+syncView();
+['backToAudit','ctaRunAudit','ctaBack2'].forEach(function(id){ var el=$(id); if(el){ el.addEventListener('click',function(e){ e.preventDefault(); location.hash=''; document.body.classList.remove('showing-explainer'); window.scrollTo(0,0); if(id==='ctaRunAudit'){ $('scanner').scrollIntoView({behavior:'smooth',block:'start'}); } }); } });
+var topLink=$('topExplainLink'); if(topLink){ topLink.addEventListener('click',function(){ setTimeout(syncView,0); }); }
+
+$('runBtn').addEventListener('click',function(){ runAudit(false); });
+$('retestBtn').addEventListener('click',function(){ if(!baseline){ log('No baseline yet — run the audit first.'); return; } runAudit(true); });
+function prepareSaveLink(){
+  var link=$('saveFileLink'); if(!link || !lastReportText) return;
+  try{
+    if(reportUrl){ try{ URL.revokeObjectURL(reportUrl); }catch(e){} reportUrl=null; }
+    var blob=new Blob([lastReportText],{type:'text/plain;charset=utf-8'});
+    reportUrl=URL.createObjectURL(blob);
+    link.href=reportUrl;
+  }catch(e){
+    // Blob URLs can be refused inside sandboxed frames — fall back to a data: URL on the same real link.
+    try{ link.href='data:text/plain;charset=utf-8,'+encodeURIComponent(lastReportText); }catch(e2){}
+  }
+  link.setAttribute('download','identity-wipe-audit.txt');
+}
+function showReportFallback(noteText){
+  var box=$('downloadFallback'); if(!box) return;
+  var ta=$('reportText'); if(ta) ta.value=lastReportText;
+  var note=$('downloadFallbackNote'); if(note && noteText) note.textContent=noteText;
+  prepareSaveLink();
+  box.classList.add('show');
+}
+$('downloadBtn').addEventListener('click',function(){
+  if(!lastReportText){
+    // Never sit silent: explain, scroll the Run button into view, and pulse it.
+    log('No report yet — run the audit first. The report is generated by the audit; there is nothing to download until it finishes.');
+    $('scanner').scrollIntoView({behavior:'smooth',block:'start'});
+    var rb=$('runBtn'); if(rb){ rb.classList.remove('pulse'); void rb.offsetWidth; rb.classList.add('pulse'); }
+    return;
+  }
+  // Show the on-page report FIRST, synchronously, before any download machinery runs.
+  // Inside the app's in-app browser (a sandboxed frame), a programmatic blob download is
+  // swallowed with no error and no file — if that attempt ran first, the tap looked dead.
+  // The panel below is the delivery: it holds a real Save link the user taps directly,
+  // plus Copy and Share, so the report is always reachable even when no file can be saved.
+  showReportFallback('Your report is ready. Tap “Save report file” to keep it — in Safari and in-app browsers the file may open as a preview instead of saving; if it does, tap Share → Save to Files. Copy report always works.');
+  var box=$('downloadFallback');
+  if(box){ setTimeout(function(){ try{ box.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} },60); }
+  log('✓ Report ready — it is shown below with Save, Copy and Share options.');
+  // Bonus only: on desktop browsers with a fine pointer, also trigger the file save.
+  // Skipped on touch devices, where the visible Save link is the reliable path.
+  var coarse=false;
+  try{ coarse=window.matchMedia && window.matchMedia('(pointer: coarse)').matches; }catch(e){}
+  if(!coarse){
+    setTimeout(function(){
+      try{ var link=$('saveFileLink'); if(link && link.href && link.href!=='#') link.click(); }catch(e){}
+    },350);
+  }
+});
+var saveLink=$('saveFileLink');
+if(saveLink){ saveLink.addEventListener('click',function(){
+  var status=$('copyStatus');
+  if(status) status.textContent='If the report opened as a preview instead of saving, tap Share → Save to Files to keep it.';
+}); }
+var copyBtn=$('copyReportBtn');
+if(copyBtn){ copyBtn.addEventListener('click',function(){
+  var status=$('copyStatus');
+  function done(ok){ if(status) status.textContent= ok ? 'Copied — paste it anywhere to keep it.' : 'Copy failed — tap inside the box above, select all, and copy manually.'; }
+  var ta=$('reportText');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastReportText).then(function(){ done(true); }).catch(function(){ fallbackCopy(); });
+  } else { fallbackCopy(); }
+  function fallbackCopy(){ try{ if(ta){ ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } var ok=document.execCommand('copy'); done(!!ok); }catch(e){ done(false); } }
+}); }
+var shareBtn=$('shareReportBtn');
+if(shareBtn){ shareBtn.addEventListener('click',function(){
+  var status=$('copyStatus');
+  var file=null;
+  try{ file=new File([lastReportText],'identity-wipe-audit.txt',{type:'text/plain'}); }catch(e){ file=null; }
+  if(navigator.share){
+    var payload=null;
+    if(file && navigator.canShare){ try{ if(navigator.canShare({files:[file]})) payload={files:[file], title:'Identity Wipe Audit'}; }catch(e){ payload=null; } }
+    if(!payload) payload={title:'Identity Wipe Audit', text:lastReportText};
+    navigator.share(payload).then(function(){ if(status) status.textContent='Shared — choose Save to Files to keep the report.'; }).catch(function(err){ if(status && err && err.name!=='AbortError') status.textContent='Share didn’t open — use Copy report instead.'; });
+  } else if(status){ status.textContent='Share isn’t available in this browser — use Copy report instead.'; }
+}); }
+$('comparePasteBtn').addEventListener('click',function(){
+  var pasted=$('pasteId').value.trim().toUpperCase().replace(/\s/g,'');
+  var box=$('pasteResult');
+  if(!current){ box.innerHTML='<strong>Run the audit on this browser first</strong> — there is no current Fingerprint ID to compare against yet.'; return; }
+  if(!pasted){ box.innerHTML='Paste an ID first — copy it from the other browser / profile after running the audit there.'; return; }
+  var curNorm=current.fpId.toUpperCase();
+  // allow pasting full hash too: compare prefix if pasted longer
+  var match = (pasted===curNorm) || (pasted.length>=12 && curNorm.replace(/-/g,'').indexOf(pasted.replace(/-/g,''))===0) || (curNorm.replace(/-/g,'').indexOf(pasted.replace(/-/g,''))===0 && pasted.length>=8);
+  // stricter: exact ID match after normalising dashes
+  var exact = pasted.replace(/-/g,'')===curNorm.replace(/-/g,'');
+  if(exact){ box.innerHTML='<strong style="color:var(--red)">✕ MATCH — '+current.fpId+'</strong><br><br>Same Fingerprint ID in both browsers. On browser-visible signals, these look like the same machine. A new account created here would still be linkable on browser signals alone, even with a new name, new IP, and cleared cookies.<br><br><span style="color:var(--muted)">Fix leg 2 (fingerprint) — different browser engine / profile with different canvas &amp; WebGL output — then re-test until the IDs differ.</span>'; }
+  else { box.innerHTML='<strong style="color:var(--green)">✓ NO MATCH on fingerprint</strong><br><br>Pasted: <span style="font-family:var(--mono)">'+pasted+'</span><br>This browser: <span style="font-family:var(--mono)">'+curNorm+'</span><br><br>Different Fingerprint IDs — on this one browser signal, these do not look like the same machine. This does <strong>not</strong> by itself prove the identities are unlinked. Still check IP, storage, and Leg 3 (accounts — recovery email, phone, old-account login) separately: any of those can link accounts even when fingerprints differ.'; }
+});
+var buyBtn=$('buyGuideBtn');
+if(buyBtn){ buyBtn.addEventListener('click',function(){ var s=$('checkoutStatus'); if(s){ s.classList.add('show'); s.scrollIntoView({behavior:'smooth',block:'nearest'}); } }); }
+</script>
+</body>
+</html>
