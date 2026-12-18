@@ -198,6 +198,26 @@
   .retest-checks div{background:var(--surface2);border-radius:10px;padding:12px 13px;font-size:13.5px;line-height:1.55}
   .retest-checks div b{display:block;font-size:13px;margin-bottom:3px}
   .retest-checks div span{color:var(--muted)}
+
+  /* Sales front section (Dec 18 2026 draft) */
+  .sales{padding:36px 0 6px}
+  .sales .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .sales h1{max-width:760px}
+  .sales p{font-size:16.5px;line-height:1.65;color:var(--muted);max-width:720px}
+  .sales p strong{color:var(--ink)}
+  .sales h2{font-size:24px;letter-spacing:-.02em;margin:28px 0 6px}
+  .ply-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:760px){.ply-grid{grid-template-columns:1fr}}
+  .ply{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .ply h3{margin:0 0 8px;font-size:17px}
+  .ply p{margin:0;font-size:14.5px}
+  .sales .cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .sales .cta-row a{text-decoration:none}
+  .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:760px){.price-grid{grid-template-columns:1fr}}
+  .price-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .price-card .amt{font-size:34px;font-weight:700;letter-spacing:-.03em}
+  .price-card p{margin:6px 0 0;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -205,6 +225,36 @@
 
 <div class="wrap">
 <div id="mainPage">
+  <!-- SALES FRONT SECTION (approved draft Dec 18, 2026) -->
+  <section class="sales" id="identity-wipe">
+    <div class="kicker">Identity Wipe</div>
+    <h1>Two-ply protection for your digital ass.</h1>
+    <p>Trackers don't need your name. Your browser hands them a fingerprint — canvas, graphics card, audio, hardware — and that fingerprint follows you from site to site like something stuck to your shoe.</p>
+    <p><strong>Identity Wipe is two products in one package:</strong></p>
+    <div class="ply-grid">
+      <div class="ply">
+        <h3>Ply one: the fix guide.</h3>
+        <p>Find out what Google and the data brokers already have on you, then work the step-by-step plan to take it back — accounts, settings, opt-outs, and the DNS switch (we point you at Quad9, 9.9.9.9 — not Google's 8.8.8.8; why would the fox guard the henhouse?).</p>
+      </div>
+      <div class="ply">
+        <h3>Ply two: the browser extension.</h3>
+        <p>Now included. It scrambles the fingerprint readouts trackers use to recognize your browser — canvas, WebGL graphics, audio, CPU and memory values — with noise that stays steady while you browse and changes when you start a new session. Lightweight, no data collection, no network requests, one permission. It won't slow your computer down to do its job.</p>
+      </div>
+    </div>
+    <h2>The honest part</h2>
+    <p>We pump this out with honesty. It HELPS when and where it can. It does not make you invisible, and anybody who promises that is selling you something. It can't hide your IP address, it can't change your DNS for you (the guide shows you how), and if you're logged into an account, that site knows it's you. What it does is make your browser a lot harder to recognize and follow — without a pile of huge claims and a bloated product that bogs your machine down.</p>
+    <h2>Start free</h2>
+    <p>Run the free audit first. See what your browser is giving away right now, in your own browser, in about a minute. Then decide.</p>
+    <div class="cta-row"><a class="btn btn-primary" href="#scanner">Run the free audit</a></div>
+    <h2>Get both plies</h2>
+    <div class="price-grid">
+      <div class="price-card"><div class="amt">$40</div><p>The full Identity Wipe package: fix guide + browser extension + updates for a year.</p></div>
+      <div class="price-card"><div class="amt">$80 for three years</div><p>Same package, twice the price, three times the coverage. Most people take this one.</p></div>
+    </div>
+    <div class="cta-row"><a class="btn btn-primary" href="https://lookslikeahog.gumroad.com/l/dsxbnx" target="_blank" rel="noopener">Get Identity Wipe</a></div>
+  </section>
+
+
   <div class="hero">
     <div>
       <div style="font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">The free test before the fix</div>
